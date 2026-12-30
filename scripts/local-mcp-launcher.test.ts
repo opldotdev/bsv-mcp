@@ -119,6 +119,7 @@ describe("local launch plans", () => {
 			PATH: "/usr/bin",
 			HOME: "/repo-from-dotenv",
 			DOTENV_SENTINEL: "must-not-cross-process",
+			X402_ALLOWED_ORIGINS: JSON.stringify(["https://service.example"]),
 			BRC100_WALLET_URL: "http://127.0.0.1:9999",
 			BRC100_WALLET_ORIGINATOR: "inherited.example",
 			PRIVATE_KEY_WIF: "inherited-private-key",
@@ -152,6 +153,7 @@ describe("local launch plans", () => {
 		expect(plan.env.BRC100_WALLET_URL).toBe(desiredUrl);
 		expect(plan.env.BRC100_WALLET_ORIGINATOR).toBe("bsv-mcp.local");
 		expect(plan.env.DOTENV_SENTINEL).toBeUndefined();
+		expect(plan.env.X402_ALLOWED_ORIGINS).toBe(inherited.X402_ALLOWED_ORIGINS);
 		for (const name of CONFLICTING_WALLET_ENV) {
 			if (
 				name === "BRC100_WALLET_URL" ||
