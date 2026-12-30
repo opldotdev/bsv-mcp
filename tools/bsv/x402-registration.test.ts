@@ -35,10 +35,13 @@ async function listX402Tools(config: ToolsConfig): Promise<string[]> {
 describe("x402 tool registration", () => {
 	let previousBroadcasting: string | undefined;
 	let previousWalletTools: string | undefined;
+	let previousOrigins: string | undefined;
 
 	beforeEach(() => {
 		previousBroadcasting = process.env.DISABLE_BROADCASTING;
 		previousWalletTools = process.env.DISABLE_WALLET_TOOLS;
+		previousOrigins = process.env.X402_ALLOWED_ORIGINS;
+		delete process.env.X402_ALLOWED_ORIGINS;
 		delete process.env.DISABLE_BROADCASTING;
 		delete process.env.DISABLE_WALLET_TOOLS;
 	});
@@ -50,6 +53,8 @@ describe("x402 tool registration", () => {
 		if (previousWalletTools === undefined)
 			delete process.env.DISABLE_WALLET_TOOLS;
 		else process.env.DISABLE_WALLET_TOOLS = previousWalletTools;
+		if (previousOrigins === undefined) delete process.env.X402_ALLOWED_ORIGINS;
+		else process.env.X402_ALLOWED_ORIGINS = previousOrigins;
 	});
 
 	it("always advertises x402_request and gates x402_payQuote on payment capability", async () => {
@@ -100,6 +105,29 @@ describe("x402 tool registration", () => {
 
 		expect(names).toContain("x402_request");
 		expect(names).not.toContain("x402_payQuote");
+	});
+
+	it("denies unconfigured service requests through the MCP tool", async () => {
+		const server = new McpServer({ name: "x402-origin-test", version: "1" });
+		const client = new Client({ name: "x402-origin-client", version: "1" });
+		registerX402Tools(server, {});
+		const [clientTransport, serverTransport] =
+			InMemoryTransport.createLinkedPair();
+		try {
+			await Promise.all([
+				server.connect(serverTransport),
+				client.connect(clientTransport),
+			]);
+			const result = await client.callTool({
+				name: "x402_request",
+				arguments: { url: "https://service.example/resource" },
+			});
+			expect(result.isError).toBe(true);
+			expect(JSON.stringify(result)).toContain("not approved");
+		} finally {
+			await client.close();
+			await server.close();
+		}
 	});
 
 	it("rejects BRC-31 authentication from a payments-only role", async () => {

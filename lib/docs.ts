@@ -303,7 +303,7 @@ const sections: DocSection[] = [
 			{
 				title: "1. Send the request without paying",
 				paragraphs: [
-					"Call x402_request with the URL, HTTP method, and any body or headers required by the service. It returns either the service response or a payment quote with a quoteId, price in satoshis, and expiry. It never automatically pays.",
+					"First configure X402_ALLOWED_ORIGINS on the MCP server as a JSON array of trusted exact HTTPS origins. Empty or unset denies all paid service requests. Call x402_request with the URL, HTTP method, and any body or headers required by the approved service. It returns either the service response or a payment quote with a quoteId, price in satoshis, and expiry. It never automatically pays.",
 					"This sends a real request. If the service allows it without payment, the operation can execute immediately. Use the method intended for the task: GET for a lookup, for example, or POST to create something.",
 					"For a service using BSV mutual authentication, set auth to brc31. The wallet proves its identity and derives payment details, but does not sign a payment until you authorize it. These services use BRC-31 authentication and BRC-105 payments.",
 				],

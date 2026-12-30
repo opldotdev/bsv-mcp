@@ -102,16 +102,33 @@ export class X402Client {
 	private attempted = new Set<string>();
 	private blocked = false;
 	private fetcher: typeof fetch;
+	private allowedOrigins: ReadonlySet<string>;
 	constructor(
 		private config: {
 			wallet?: WalletInterface;
+			allowedOrigins: readonly string[];
 			disabled?: boolean;
 			serviceHeaders?: Record<string, Record<string, string>>;
 			getBeef?: (txid: string) => Promise<Uint8Array>;
 			fetcher?: typeof fetch;
 		},
 	) {
-		this.fetcher = config.fetcher ?? (serviceFetch as typeof fetch);
+		this.allowedOrigins = new Set(
+			config.allowedOrigins.map((origin) => {
+				if (requestURL(origin).origin !== origin)
+					throw new Error(
+						"X402_ALLOWED_ORIGINS must contain exact HTTPS origins without paths",
+					);
+				return origin;
+			}),
+		);
+		const fetcher = config.fetcher ?? (serviceFetch as typeof fetch);
+		this.fetcher = (async (target, init) => {
+			this.assertAllowedOrigin(
+				target instanceof Request ? target.url : String(target),
+			);
+			return fetcher(target, init);
+		}) as typeof fetch;
 		for (const [origin, headers] of Object.entries(
 			config.serviceHeaders ?? {},
 		)) {
@@ -122,6 +139,12 @@ export class X402Client {
 			safeHeaders(headers);
 		}
 	}
+	private assertAllowedOrigin(value: string): URL {
+		const url = requestURL(value);
+		if (!this.allowedOrigins.has(url.origin))
+			throw new Error("Service origin is not approved in X402_ALLOWED_ORIGINS");
+		return url;
+	}
 	async request(input: {
 		url: string;
 		method?: string;
@@ -131,7 +154,7 @@ export class X402Client {
 		boundHeaders?: string[];
 		auth?: "none" | "brc31";
 	}) {
-		const url = requestURL(input.url);
+		const url = this.assertAllowedOrigin(input.url);
 		const method = input.method?.toUpperCase() ?? "GET";
 		if (!["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"].includes(method))
 			throw new Error("Unsupported HTTP method");

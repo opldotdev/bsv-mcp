@@ -5,6 +5,17 @@ import { errorToToolResult, successResult } from "../../utils/errors";
 import { X402Client } from "../../utils/x402";
 import type { ToolsConfig } from "../index";
 
+function allowedServiceOrigins(): string[] {
+	try {
+		return z
+			.array(z.string())
+			.parse(JSON.parse(process.env.X402_ALLOWED_ORIGINS ?? "[]"));
+	} catch {
+		throw new Error(
+			"X402_ALLOWED_ORIGINS must be a JSON array of exact HTTPS origins",
+		);
+	}
+}
 function serviceHeaders() {
 	try {
 		return z
@@ -31,6 +42,7 @@ export function registerX402Tools(server: McpServer, config: ToolsConfig) {
 	const getClient = () =>
 		(client ??= new X402Client({
 			wallet: paymentWallet,
+			allowedOrigins: allowedServiceOrigins(),
 			disabled: broadcastingDisabled,
 			serviceHeaders: serviceHeaders(),
 			getBeef: (txid) =>
@@ -58,7 +70,7 @@ export function registerX402Tools(server: McpServer, config: ToolsConfig) {
 		"x402_request",
 		{
 			description:
-				"Request any HTTPS service without automatically paying. Returns the response if free, or a BSV payment quote for approval. POST/PUT/PATCH/DELETE may execute if the service does not require payment. Use auth=brc31 for BSV-authenticated/BRC-105 services. No API key required by the client; optional service credentials are scoped by X402_SERVICE_HEADERS. Supports BRC-105, bound BRC-120 with OP_TRUE nonces, and compact bsv-tx-v1 challenges.",
+				"Request an operator-approved HTTPS service without automatically paying. Returns the response if free, or a BSV payment quote for approval. POST/PUT/PATCH/DELETE may execute if the service does not require payment. Use auth=brc31 for BSV-authenticated/BRC-105 services. No API key required by the client; optional service credentials are scoped by X402_SERVICE_HEADERS. Supports BRC-105, bound BRC-120 with OP_TRUE nonces, and compact bsv-tx-v1 challenges.",
 			inputSchema: z.object({
 				url: z.string().url(),
 				method: z
