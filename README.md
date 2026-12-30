@@ -207,7 +207,7 @@ modules.
 - [Wallet setup](https://bsvmcp.com/docs#wallets)
 - [Backend configuration](https://bsvmcp.com/docs#backends)
 - [Tools and workflows](https://bsvmcp.com/docs/tools)
-- [Paid service requests](https://bsvmcp.com/docs#x402)
+- [Paid service requests](https://bsvmcp.com/docs#x402) (set `X402_ALLOWED_ORIGINS` to a JSON array of trusted exact HTTPS origins in the server environment; empty or unset denies requests. Only approve services you trust.)
 - [Sponsorship](https://bsvmcp.com/docs#sponsorship) and [agent delegation](https://bsvmcp.com/docs#delegation)
 - [Troubleshooting and development](https://bsvmcp.com/docs#troubleshooting)
 

@@ -71,6 +71,11 @@ test("generic service without keys preserves POST body and returns arbitrary pai
 	const calls: { url: string; init: RequestInit }[] = [];
 	const counter = { calls: 0 };
 	const client = new X402Client({
+		allowedOrigins: [
+			"https://service.example",
+			"https://auth.example",
+			"https://bananablocks.com",
+		],
 		wallet: walletMock(counter),
 		fetcher: (async (url, init = {}) => {
 			calls.push({ url: String(url), init });
@@ -119,6 +124,12 @@ test("generic service without keys preserves POST body and returns arbitrary pai
 test("optional credentials stay at their origin; BananaBlocks is an ordinary POST", async () => {
 	const requests: string[] = [];
 	const client = new X402Client({
+		allowedOrigins: [
+			"https://service.example",
+			"https://auth.example",
+			"https://bananablocks.com",
+			"https://other.example",
+		],
 		serviceHeaders: { "https://bananablocks.com": { "X-API-Key": "test-key" } },
 		fetcher: (async (url, init) => {
 			requests.push(String(url));
@@ -189,6 +200,11 @@ test("bound BRC-120 pays the server nonce and binds proof to the exact request",
 	).toThrow("does not match");
 	const counter = { calls: 0 };
 	const client = new X402Client({
+		allowedOrigins: [
+			"https://service.example",
+			"https://auth.example",
+			"https://bananablocks.com",
+		],
 		wallet: walletMock(counter, 10, nonce),
 		getBeef: async () => new Uint8Array(nonce.toBEEF()),
 		fetcher: (async (_url, init) => {
@@ -253,6 +269,11 @@ test("invalid quotes, fees, disabled payments and ambiguous writes never trigger
 		return Response.json({ challenge: terms() }, { status: 402 });
 	}) as typeof fetch;
 	const disabled = new X402Client({
+		allowedOrigins: [
+			"https://service.example",
+			"https://auth.example",
+			"https://bananablocks.com",
+		],
 		wallet: walletMock(count),
 		disabled: true,
 		fetcher,
@@ -261,13 +282,29 @@ test("invalid quotes, fees, disabled payments and ambiguous writes never trigger
 		disabled.pay((await disabled.request(req)).quoteId ?? "", 1010),
 	).rejects.toThrow("disabled");
 	expect(count.calls).toBe(0);
-	const expensive = new X402Client({ wallet: walletMock(count, 11), fetcher });
+	const expensive = new X402Client({
+		allowedOrigins: [
+			"https://service.example",
+			"https://auth.example",
+			"https://bananablocks.com",
+		],
+		wallet: walletMock(count, 11),
+		fetcher,
+	});
 	expect(
 		(await expensive.pay((await expensive.request(req)).quoteId ?? "", 1010))
 			.status,
 	).toBe("not_submitted");
 	expect(submitted).toBe(0);
-	const uncertain = new X402Client({ wallet: walletMock(count), fetcher });
+	const uncertain = new X402Client({
+		allowedOrigins: [
+			"https://service.example",
+			"https://auth.example",
+			"https://bananablocks.com",
+		],
+		wallet: walletMock(count),
+		fetcher,
+	});
 	const quote = await uncertain.request(req);
 	const pending = uncertain.pay(quote.quoteId ?? "", 1010);
 	await expect(uncertain.pay(quote.quoteId ?? "", 1010)).rejects.toThrow(
@@ -422,7 +459,15 @@ test("BRC-105 uses real SDK mutual authentication and wallet payment for a gener
 		new ProtoWallet(PrivateKey.fromRandom()),
 		walletMock(counter),
 	) as unknown as WalletInterface;
-	const client = new X402Client({ wallet, fetcher });
+	const client = new X402Client({
+		allowedOrigins: [
+			"https://service.example",
+			"https://auth.example",
+			"https://bananablocks.com",
+		],
+		wallet,
+		fetcher,
+	});
 	const quote = await client.request({
 		url: "https://auth.example/generate",
 		method: "POST",
@@ -437,3 +482,25 @@ test("BRC-105 uses real SDK mutual authentication and wallet payment for a gener
 	expect(counter.calls).toBe(1);
 	expect(paidCalls).toBe(1);
 }, 10000);
+
+test("service access requires an explicitly approved origin before transport", async () => {
+	let calls = 0;
+	const fetcher = (async () => {
+		calls++;
+		return new Response("ok");
+	}) as typeof fetch;
+	const unconfigured = new X402Client({ allowedOrigins: [], fetcher });
+	await expect(
+		unconfigured.request({ url: "https://service.example/resource" }),
+	).rejects.toThrow("not approved");
+	const configured = new X402Client({
+		allowedOrigins: ["https://service.example"],
+		fetcher,
+	});
+	await expect(
+		configured.request({ url: "https://other.example/resource" }),
+	).rejects.toThrow("not approved");
+	expect(calls).toBe(0);
+	await configured.request({ url: "https://service.example/resource" });
+	expect(calls).toBe(1);
+});

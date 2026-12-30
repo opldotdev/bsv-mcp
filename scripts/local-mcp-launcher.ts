@@ -78,6 +78,7 @@ const SAFE_INHERITED_ENV = [
 	"LC_ALL",
 	"TZ",
 	"MCP_TOOL_CATALOG",
+	"X402_ALLOWED_ORIGINS",
 ] as const;
 
 /**
