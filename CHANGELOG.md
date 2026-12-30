@@ -1,12 +1,11 @@
 # BSV MCP Server Changelog
 
-## [Unreleased]
+## [0.6.3] - 2026-12-30
 
 ### Security
 
 - Require an explicit operator-configured list of trusted HTTPS origins for paid service requests. Unconfigured origins are denied before transport; configure `X402_ALLOWED_ORIGINS` to retain access to approved services.
 
-## [0.6.3] - 2026-09-10
 
 ### Fixed
 
