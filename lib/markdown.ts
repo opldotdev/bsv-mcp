@@ -1,5 +1,6 @@
 import { linkBrcMarkdown } from "./brc";
 import { renderDocsMarkdown } from "./docs";
+import { contactEmail, draftNotice, legalPages } from "./legal";
 import {
 	GITHUB_URL,
 	getAppVersion,
@@ -147,10 +148,30 @@ No page exists at \`${path}\` on ${SITE_URL}.
 `;
 }
 
+function renderLegalMarkdown(path: keyof typeof legalPages): string {
+	const page = legalPages[path];
+	return [
+		`# ${page.title}`,
+		...(page.review.length ? [draftNotice] : []),
+		page.intro,
+		`${page.contact} <${contactEmail}>.`,
+		...page.sections.map(({ title, text }) => `## ${title}\n\n${text}`),
+		...(page.review.length
+			? [
+					"## TODO for legal review",
+					page.review.map((item) => `- ${item}`).join("\n"),
+				]
+			: []),
+	].join("\n\n");
+}
+
 /** Markdown documents addressable by path, used by negotiation and `.md` URLs. */
 export const markdownPages: Record<string, () => string> = {
 	...toolMarkdownPages,
 	"/": renderHomeMarkdown,
 	"/connect": renderConnectMarkdown,
 	"/docs": renderDocsMarkdown,
+	"/privacy": () => renderLegalMarkdown("/privacy"),
+	"/terms": () => renderLegalMarkdown("/terms"),
+	"/support": () => renderLegalMarkdown("/support"),
 };

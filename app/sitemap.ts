@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { legalPages } from "@/lib/legal";
 import { SITE_URL } from "@/lib/site";
 import { catalogTools } from "@/lib/tool-catalog";
 
@@ -6,6 +7,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 	const lastModified = new Date();
 
 	return [
+		...Object.keys(legalPages).map((path) => ({
+			url: `${SITE_URL}${path}`,
+			lastModified,
+		})),
 		...[
 			"/docs/tools",
 			...catalogTools.map((tool) => `/docs/tools/${tool.name}`),
