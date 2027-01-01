@@ -159,8 +159,8 @@
  .final-copy { justify-content: flex-end; padding-top: 40px; padding-bottom: 260px; }
  .final-copy > div { width: 70%; text-align: right; }
  .final-copy h2 { font-size: 37px; text-shadow: 0 2px 20px #000; }
- .landing-footer { margin-top:-30px; padding-block: 25px 35px; }
- .landing-footer nav { gap: 18px; font-size: 11px; }
+ .landing-footer { margin-top:-30px; padding-block: 25px 35px; flex-wrap: wrap; gap: 18px; }
+ .landing-footer nav { flex-wrap: wrap; gap: 18px; font-size: 11px; }
 }
 @media (prefers-reduced-motion:reduce) {
  .eclipse-art,.eclipse-halo { animation:none; }

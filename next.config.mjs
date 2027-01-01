@@ -32,6 +32,9 @@ const nextConfig = {
 			{ source: "/index.md", destination: "/" },
 			{ source: "/connect.md", destination: "/connect" },
 			{ source: "/docs.md", destination: "/docs" },
+			{ source: "/privacy.md", destination: "/privacy" },
+			{ source: "/terms.md", destination: "/terms" },
+			{ source: "/support.md", destination: "/support" },
 		];
 	},
 	// Next.js 16 uses Turbopack by default in development

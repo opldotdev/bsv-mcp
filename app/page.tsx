@@ -175,6 +175,8 @@ export default function LandingPage() {
 					<Link href="/docs">Docs</Link>
 					<a href={GITHUB_URL}>GitHub</a>
 					<a href={`${GITHUB_URL}/blob/master/LICENSE`}>MIT</a>
+					<Link href="/privacy">Privacy</Link>
+					<Link href="/terms">Terms</Link>
 				</nav>
 			</footer>
 		</div>

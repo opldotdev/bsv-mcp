@@ -12,6 +12,9 @@ const STABLE_PAGE_ALIASES: Record<string, string> = {
 	"/index.md": "/",
 	"/connect.md": "/connect",
 	"/docs.md": "/docs",
+	"/privacy.md": "/privacy",
+	"/terms.md": "/terms",
+	"/support.md": "/support",
 };
 
 /**
