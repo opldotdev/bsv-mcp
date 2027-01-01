@@ -1,6 +1,6 @@
 // Adapted from opl.dev's privacy and terms pages, BitPlan Gateway's legal
 // pages and support guidance, and Sigma Identity's privacy page (2026-12-30).
-const operator = "Open Protocol Labs, Inc.";
+const operator = "[Operator name pending legal review]";
 export const contactEmail = "info@opl.dev";
 export const draftNotice = "Draft for legal review · Not in effect";
 const operatorReview =
@@ -46,7 +46,7 @@ export const legalPages = {
 	},
 	"/terms": {
 		title: "Terms of Service",
-		intro: `${operator} operates bsvmcp.com and the hosted BSV MCP server. By using either service, you agree to these terms. If you disagree, do not use the services.`,
+		intro: `${operator} operates bsvmcp.com and the hosted BSV MCP server. Once these terms take effect, you agree to them by using either service. If you disagree, do not use the services.`,
 		sections: [
 			{
 				title: "The hosted service",

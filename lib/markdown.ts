@@ -152,7 +152,7 @@ function renderLegalMarkdown(path: keyof typeof legalPages): string {
 	const page = legalPages[path];
 	return [
 		`# ${page.title}`,
-		...(page.review.length ? [draftNotice] : []),
+		draftNotice,
 		page.intro,
 		`${page.contact} <${contactEmail}>.`,
 		...page.sections.map(({ title, text }) => `## ${title}\n\n${text}`),

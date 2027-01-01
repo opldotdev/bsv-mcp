@@ -22,6 +22,20 @@ function rewriteFor(
 }
 
 describe("stable markdown aliases", () => {
+	test.each(["/privacy", "/terms", "/support"])(
+		"negotiates Markdown and HTML for %s.md",
+		(path) => {
+			expect(rewriteFor(`${path}.md`, "text/markdown")).toEqual({
+				path: `https://bsvmcp.test/md${path}`,
+				vary: VARY_HEADER,
+			});
+			expect(rewriteFor(`${path}.md`, "text/html")).toEqual({
+				path: `https://bsvmcp.test${path}`,
+				vary: VARY_HEADER,
+			});
+		},
+	);
+
 	test("rewrites explicit markdown requests to canonical markdown routes", () => {
 		expect(rewriteFor("/index.md", "text/markdown")).toEqual({
 			path: "https://bsvmcp.test/md",

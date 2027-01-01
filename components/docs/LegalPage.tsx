@@ -18,9 +18,7 @@ export function LegalPage({ path }: { path: keyof typeof legalPages }) {
 			</header>
 			<main className="space-y-8 pt-10">
 				<div>
-					{page.review.length > 0 && (
-						<p className="mb-3 font-mono text-sm text-primary">{draftNotice}</p>
-					)}
+					<p className="mb-3 font-mono text-sm text-primary">{draftNotice}</p>
 					<h1 className="text-4xl font-bold tracking-tight">{page.title}</h1>
 					<p className="mt-4 text-lg leading-8 text-muted-foreground">
 						{page.intro}
